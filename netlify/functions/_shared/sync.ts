@@ -2,8 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { getAccessToken, getMyPlaylists, getPlaylistTracks } from "./spotify.ts";
 import { lookupGenre } from "./genres.ts";
 
-// Matches "Sunday Bangers - 23/08" (case-insensitive, tolerant of spacing)
-const PLAYLIST_NAME_RE = /^sunday\s+bangers?\b.*?(\d{1,2})\s*\/\s*(\d{1,2})/i;
+// Matches "Sunday Bangers - 23/08" and variants like 'Sunday "Ry" Bangers - 06/09'
+// (anything may sit between Sunday and Banger/Bangers; a DD/MM must follow)
+const PLAYLIST_NAME_RE = /^sunday\b.*?bangers?\b.*?(\d{1,2})\s*\/\s*(\d{1,2})/i;
 
 export interface SyncResult {
   playlistsFound: number;
