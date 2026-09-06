@@ -6,6 +6,12 @@ import { lookupGenre } from "./genres.ts";
 // (anything may sit between Sunday and Banger/Bangers; a DD/MM must follow)
 const PLAYLIST_NAME_RE = /^sunday\b.*?bangers?\b.*?(\d{1,2})\s*\/\s*(\d{1,2})/i;
 
+// Club weeks whose names don't fit the pattern, included by playlist id.
+const EXTRA_PLAYLIST_IDS = new Set([
+  "4vjXP9EsqOHgfoYHQ3bkgE", // "Sunday 21/12" — no "Bangers" in the name
+]);
+const DATE_RE = /(\d{1,2})\s*\/\s*(\d{1,2})/;
+
 export interface SyncResult {
   playlistsFound: number;
   playlistsSynced: number;
@@ -53,7 +59,10 @@ export async function runSync(options: SyncOptions = {}): Promise<SyncResult> {
   const token = await getAccessToken();
 
   const all = await getMyPlaylists(token);
-  const bangers = all.filter((p) => PLAYLIST_NAME_RE.test(p.name));
+  const bangers = all.filter(
+    (p) =>
+      PLAYLIST_NAME_RE.test(p.name) || (EXTRA_PLAYLIST_IDS.has(p.id) && DATE_RE.test(p.name)),
+  );
 
   const { data: existing } = await db.from("playlists").select("id, snapshot_id");
   const knownSnapshots = new Map((existing ?? []).map((p) => [p.id, p.snapshot_id]));
@@ -96,7 +105,7 @@ export async function runSync(options: SyncOptions = {}): Promise<SyncResult> {
       if (userId) memberIds.add(userId);
     }
 
-    const match = playlist.name.match(PLAYLIST_NAME_RE)!;
+    const match = (playlist.name.match(PLAYLIST_NAME_RE) ?? playlist.name.match(DATE_RE))!;
     const day = Number(match[1]);
     const month = Number(match[2]);
     const earliestAddedAt = items.reduce<string | null>(
