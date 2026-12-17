@@ -700,3 +700,171 @@ th.sortable:hover .sort-arrow.dim {
 .notice code {
   font-size: 13px;
 }
+
+/* ── Christmas (Dec 1 – Jan 6, or ?xmas=1) ── */
+.logo-wrap {
+  position: relative;
+  display: inline-block;
+}
+.xmas-hat {
+  position: absolute;
+  /* parks the hat over the crown on the 512px logo art */
+  left: 49%;
+  top: 0.5%;
+  width: 25%;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+
+.xmas-lights {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 44px;
+  z-index: 30;
+  pointer-events: none;
+}
+.xmas-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.xmas-bulb {
+  position: absolute;
+  top: 18px;
+  width: 9px;
+  height: 14px;
+  margin-left: -4.5px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--bulb);
+  box-shadow: 0 0 10px 2px var(--bulb);
+  animation: xmas-twinkle 1.75s ease-in-out infinite alternate;
+}
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #555;
+}
+@keyframes xmas-twinkle {
+  from {
+    opacity: 1;
+    filter: brightness(1.15);
+  }
+  to {
+    opacity: 0.35;
+    box-shadow: 0 0 2px 0 var(--bulb);
+  }
+}
+
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 25;
+  pointer-events: none;
+}
+.xmas-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+  animation-name: xmas-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes xmas-fall {
+  to {
+    transform: translate3d(var(--drift), 105vh, 0);
+  }
+}
+
+/* a little snow drift along the bottom of the screen */
+.xmas-drift {
+  position: fixed;
+  inset: auto 0 0;
+  height: 16px;
+  z-index: 24;
+  pointer-events: none;
+  background:
+    radial-gradient(50px 12px at 8% 100%, #f4f7fb 98%, transparent),
+    radial-gradient(80px 16px at 30% 100%, #eef2f7 98%, transparent),
+    radial-gradient(60px 12px at 55% 100%, #f4f7fb 98%, transparent),
+    radial-gradient(100px 16px at 80% 100%, #eef2f7 98%, transparent),
+    radial-gradient(50px 11px at 98% 100%, #f4f7fb 98%, transparent);
+  opacity: 0.75;
+}
+
+/* snow caps on the tiles and cards */
+.xmas .stat-tile,
+.xmas .card {
+  position: relative;
+}
+.xmas .stat-tile::before,
+.xmas .card::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 6px;
+  right: 6px;
+  height: 18px;
+  background:
+    radial-gradient(circle at 10% 7px, #f4f7fb 6px, transparent 6.5px),
+    radial-gradient(circle at 34% 7px, #f4f7fb 9px, transparent 9.5px),
+    radial-gradient(circle at 58% 7px, #f4f7fb 5px, transparent 5.5px),
+    radial-gradient(circle at 82% 7px, #f4f7fb 8px, transparent 8.5px),
+    linear-gradient(#f4f7fb, #f4f7fb) top / 100% 8px no-repeat;
+  border-radius: 8px 8px 0 0;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+.xmas .stat-tile .value {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(230, 57, 70, 0.55);
+}
+.xmas .sync-button {
+  background: repeating-linear-gradient(-45deg, #e63946 0 10px, #fff 10px 20px);
+  color: #000;
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff;
+}
+.xmas .app {
+  padding-top: 48px;
+}
+
+.xmas-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 34px;
+  z-index: 31;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.xmas-toggle:hover {
+  transform: scale(1.08);
+}
+.footer .xmas-greeting {
+  color: #ffc862;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow {
+    display: none;
+  }
+  .xmas-bulb {
+    animation: none;
+  }
+}
