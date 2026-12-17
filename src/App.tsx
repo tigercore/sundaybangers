@@ -5,6 +5,7 @@ import { formatTotalTime, formatTrackTime } from "./lib/format.ts";
 import StatsCard from "./components/StatsCard.tsx";
 import SongTable from "./components/SongTable.tsx";
 import DecadeCards from "./components/DecadeCards.tsx";
+import Christmas, { SantaHat, useChristmas } from "./components/Christmas.tsx";
 
 type LoadState =
   | { status: "loading" }
@@ -15,6 +16,7 @@ export default function App() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const festive = useChristmas();
 
   const refresh = useCallback(async () => {
     try {
@@ -84,8 +86,12 @@ export default function App() {
 
   return (
     <div className="app">
+      {festive && <Christmas />}
       <header className="header">
-        <img className="logo" src="/logo.png" alt="Sunday Bangers" />
+        <div className="logo-wrap">
+          <img className="logo" src="/logo.png" alt="Sunday Bangers" />
+          {festive && <SantaHat />}
+        </div>
         <div className="header-actions">
           {data.lastSyncedAt && (
             <span className="synced-at">
@@ -134,6 +140,7 @@ export default function App() {
 
       <footer className="footer">
         <img src="/mini_front.png" alt="Mini warning sign" width={150} />
+        {festive && <p className="xmas-greeting">Merry Bangermas, you filthy animals 🎄</p>}
         <p>
           Made by an Idiot © 2026 –{" "}
           <a href="https://tigercore.co.uk" target="_blank" rel="noreferrer">
