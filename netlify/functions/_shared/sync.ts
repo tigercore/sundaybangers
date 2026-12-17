@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getAccessToken, getMyPlaylists, getPlaylistTracks } from "./spotify.ts";
 import { lookupGenre } from "./genres.ts";
 import { matchClubPlaylist } from "./playlistName.ts";
+import { canonicalMemberId } from "./memberAliases.ts";
 
 export interface SyncResult {
   playlistsFound: number;
@@ -93,7 +94,7 @@ export async function runSync(options: SyncOptions = {}): Promise<SyncResult> {
     // members table and never overwritten by the sync.
     for (const entry of items) {
       const userId = entry.added_by?.id;
-      if (userId) memberIds.add(userId);
+      if (userId) memberIds.add(canonicalMemberId(userId));
     }
 
     const { day, month } = playlist.week;
@@ -152,7 +153,7 @@ export async function runSync(options: SyncOptions = {}): Promise<SyncResult> {
       playlist_id: playlist.id,
       position,
       track_id: entry.item!.id!,
-      added_by: entry.added_by?.id ?? null,
+      added_by: entry.added_by?.id ? canonicalMemberId(entry.added_by.id) : null,
       added_at: entry.added_at,
     }));
     if (linkRows.length > 0) {
