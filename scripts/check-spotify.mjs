@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Sanity check: uses the saved refresh token to list the Sunday Bangers
 // playlists Spotify can see. Run with: npm run spotify:check
+// Requires Node 22.6+ (imports the shared .ts matcher via type stripping).
 
 import { readFileSync } from "node:fs";
+import { matchClubPlaylist } from "../netlify/functions/_shared/playlistName.ts";
 
 try {
   for (const line of readFileSync(new URL("../.env", import.meta.url), "utf8").split("\n")) {
@@ -38,7 +40,6 @@ if (!tokenRes.ok) {
 const { access_token } = await tokenRes.json();
 console.log("✔ Access token OK\n");
 
-const NAME_RE = /^sunday\b.*?bangers?\b.*?(\d{1,2})\s*\/\s*(\d{1,2})/i;
 let next = "https://api.spotify.com/v1/me/playlists?limit=50";
 const matches = [];
 let total = 0;
@@ -51,7 +52,7 @@ while (next) {
   const page = await res.json();
   for (const p of page.items.filter(Boolean)) {
     total++;
-    if (NAME_RE.test(p.name)) matches.push(p);
+    if (matchClubPlaylist(p.name, p.id)) matches.push(p);
   }
   next = page.next;
 }
