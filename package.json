@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node --test \"netlify/**/*.test.ts\"",
     "preview": "vite preview",
     "spotify:token": "node scripts/get-refresh-token.mjs",
     "spotify:check": "node scripts/check-spotify.mjs",
