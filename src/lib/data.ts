@@ -47,22 +47,39 @@ async function fetchRaw(): Promise<RawData> {
       demo: true,
     };
   }
-  const [playlistsRes, membersRes, tracksRes, linksRes] = await Promise.all([
-    supabase.from("playlists").select("id, name, week_label, week_date, spotify_url, synced_at"),
-    supabase.from("members").select("id, display_name"),
-    supabase.from("tracks").select("id, name, artists, album, album_art, release_date, duration_ms, spotify_url, genre"),
-    supabase.from("playlist_tracks").select("playlist_id, position, track_id, added_by, added_at"),
+  const [playlists, members, tracks, links] = await Promise.all([
+    fetchAll<Playlist>("playlists", "id, name, week_label, week_date, spotify_url, synced_at", "id"),
+    fetchAll<Member>("members", "id, display_name", "id"),
+    fetchAll<Track>(
+      "tracks",
+      "id, name, artists, album, album_art, release_date, duration_ms, spotify_url, genre",
+      "id",
+    ),
+    fetchAll<PlaylistTrack>(
+      "playlist_tracks",
+      "playlist_id, position, track_id, added_by, added_at",
+      "playlist_id, position",
+    ),
   ]);
-  for (const res of [playlistsRes, membersRes, tracksRes, linksRes]) {
-    if (res.error) throw new Error(res.error.message);
+  return { playlists, members, tracks, links, demo: false };
+}
+
+// Supabase caps every response at 1000 rows (the API's max-rows setting), so
+// once the club passed 1000 songs the newest weeks were silently cut off.
+// Page through each table until an empty page comes back (advancing by what
+// was actually returned, in case the server cap is ever lowered).
+const PAGE_SIZE = 1000;
+
+async function fetchAll<T>(table: string, columns: string, orderBy: string): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    let query = supabase!.from(table).select(columns);
+    for (const col of orderBy.split(",")) query = query.order(col.trim()); // stable paging
+    const { data, error } = await query.range(rows.length, rows.length + PAGE_SIZE - 1);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    if (!data || data.length === 0) return rows;
+    rows.push(...(data as T[]));
   }
-  return {
-    playlists: playlistsRes.data as Playlist[],
-    members: membersRes.data as Member[],
-    tracks: tracksRes.data as Track[],
-    links: linksRes.data as PlaylistTrack[],
-    demo: false,
-  };
 }
 
 export async function loadDashboard(): Promise<Dashboard> {
