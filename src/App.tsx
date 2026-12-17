@@ -140,7 +140,12 @@ export default function App() {
 
       <footer className="footer">
         <img src="/mini_front.png" alt="Mini warning sign" width={150} />
-        {festive && <p className="xmas-greeting">Merry Bangermas, you filthy animals 🎄</p>}
+        {festive && (
+          <div className="xmas-greetings">
+            <p className="xmas-greeting">Merry Bangermas, you filthy animals 🎄</p>
+            <p className="xmas-greeting">Fuck you Pman - £10 is yours.</p>
+          </div>
+        )}
         <p>
           Made by an Idiot © 2026 –{" "}
           <a href="https://tigercore.co.uk" target="_blank" rel="noreferrer">
