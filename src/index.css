@@ -868,3 +868,8 @@ th.sortable:hover .sort-arrow.dim {
     animation: none;
   }
 }
+.xmas-greetings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
